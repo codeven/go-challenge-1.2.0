@@ -22,9 +22,10 @@ type Variant struct {
 }
 
 type Repository interface {
-	GetAllProducts() ([]Product, error)
+	GetAllProducts(offset, limit uint) ([]Product, error)
+	CountAllProducts() (uint64, error)
 }
 
 type Service interface {
-	Find() ([]Product, error)
+	Find(offset, limit *uint) ([]Product, uint64, error)
 }

@@ -9,12 +9,12 @@ import (
 )
 
 type ProductDto struct {
-	ID       uint                 `gorm:"primaryKey"`
-	Code     string               `gorm:"uniqueIndex;not null"`
-	Price    decimal.Decimal      `gorm:"type:decimal(10,2);not null"`
-	Variants []VariantDto         `gorm:"foreignKey:ProductID"`
+	ID         uint            `gorm:"primaryKey"`
+	Code       string          `gorm:"uniqueIndex;not null"`
+	Price      decimal.Decimal `gorm:"type:decimal(10,2);not null"`
+	Variants   []VariantDto    `gorm:"foreignKey:ProductID"`
 	CategoryID *uint
-	Category *category.CategoryDto `gorm:"foreignKey:CategoryID"`
+	Category   *category.CategoryDto `gorm:"foreignKey:CategoryID"`
 }
 
 func (p *ProductDto) TableName() string {
@@ -43,9 +43,13 @@ func NewProductsRepository(db *gorm.DB) Repository {
 	}
 }
 
-func (r *ProductsRepository) GetAllProducts() ([]Product, error) {
+func (r *ProductsRepository) GetAllProducts(offset, limit uint) ([]Product, error) {
 	var productDtos []ProductDto
-	if err := r.db.Preload("Variants").Preload("Category").Find(&productDtos).Error; err != nil {
+	if err := r.db.Preload("Variants").Preload("Category").
+		Offset(int(offset)).
+		Limit(int(limit)).
+		Order("updated_at DESC NULLS LAST, created_at DESC").
+		Find(&productDtos).Error; err != nil {
 		return nil, err
 	}
 
@@ -58,6 +62,14 @@ func (r *ProductsRepository) GetAllProducts() ([]Product, error) {
 		products[i] = *MapToModel(pm)
 	}
 	return products, nil
+}
+
+func (r *ProductsRepository) CountAllProducts() (uint64, error) {
+	var count int64
+	if err := r.db.Model(&ProductDto{}).Count(&count).Error; err != nil {
+		return 0, err
+	}
+	return uint64(count), nil
 }
 
 func MapToModel(dto ProductDto) *Product {

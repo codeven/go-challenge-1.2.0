@@ -3,19 +3,10 @@ package catalog
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 
 	"github.com/mytheresa/go-hiring-challenge/internal/product"
 )
-
-type Response struct {
-	Products []Product `json:"products"`
-}
-
-type Product struct {
-	Code  string  `json:"code"`
-	Price float64 `json:"price"`
-	Category string `json:"category"`
-}
 
 type CatalogHandler struct {
 	service product.Service
@@ -28,16 +19,24 @@ func NewCatalogHandler(srv product.Service) *CatalogHandler {
 }
 
 func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
-	res, err := h.service.Find()
+
+	var offset, limit *uint
+	offset, limit, err := h.extractPaginationParams(r)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	items, total, err := h.service.Find(offset, limit)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
 	// Map response
-	products := make([]Product, len(res))
-	for i, p := range res {
-		products[i] = Product{
+	products := make([]ProductItemDto, len(items))
+	for i, p := range items {
+		products[i] = ProductItemDto{
 			Code:  p.Code,
 			Price: p.Price.InexactFloat64(),
 		}
@@ -50,7 +49,8 @@ func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 	// Return the products as a JSON response
 	w.Header().Set("Content-Type", "application/json")
 
-	response := Response{
+	response := CatalogResponseDto{
+		Total:    total,
 		Products: products,
 	}
 
@@ -58,4 +58,37 @@ func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+}
+
+func (h *CatalogHandler) extractPaginationParams(r *http.Request) (offset *uint, limit *uint, err error) {
+	// Check and validate the format of each GET param
+	queryParams := r.URL.Query()
+
+	offset, err = parseQueryParamInt(queryParams.Get("offset"))
+	if err != nil {
+		return nil, nil, err
+	}
+
+	limit, err = parseQueryParamInt(queryParams.Get("limit"))
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return offset, limit, nil
+}
+
+// parseQueryParamInt parses a query parameter string into a non-negative integer.
+// Returns 0 if the string is empty, or an error if the value is invalid or negative.
+func parseQueryParamInt(param string) (*uint, error) {
+	if param == "" {
+		return nil, nil
+	}
+
+	val, err := strconv.Atoi(param)
+	if err != nil {
+		return nil, err
+	}
+
+	uval := uint(val)
+	return &uval, nil
 }

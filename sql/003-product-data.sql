@@ -1,13 +1,13 @@
 -- Insert 8 products
-INSERT INTO products (code, price) VALUES
-('PROD001', 10.99),
-('PROD002', 12.49),
-('PROD003', 8.75),
-('PROD004', 15.00),
-('PROD005', 22.99),
-('PROD006', 5.50),
-('PROD007', 18.20),
-('PROD008', 9.99);
+INSERT INTO products (code, price, created_at, updated_at) VALUES
+('PROD001', 10.99, '2025-03-15 10:23:45', '2025-08-22 14:30:12'),
+('PROD002', 12.49, '2025-04-20 09:15:30', NULL),
+('PROD003', 8.75, '2025-05-10 16:42:18', '2025-11-05 11:20:45'),
+('PROD004', 15.00, '2025-06-08 14:30:22', '2025-12-15 09:45:30'),
+('PROD005', 22.99, '2025-07-12 11:05:40', NULL),
+('PROD006', 5.50, '2025-08-25 13:22:15', '2026-01-10 16:30:20'),
+('PROD007', 18.20, '2025-09-18 08:45:55', NULL),
+('PROD008', 9.99, '2025-10-22 15:18:30', '2026-02-01 10:15:45');
 
 -- Insert variants for each product using product code to look up product_id
 

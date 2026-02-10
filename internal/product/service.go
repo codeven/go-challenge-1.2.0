@@ -1,8 +1,15 @@
 package product
 
 import (
+	"fmt"
+
 	"github.com/mytheresa/go-hiring-challenge/internal/category"
 )
+
+const DefaultOffset = 0
+const DefaultLimit = 10
+const MaxLimit = 100
+const MinLimit = 1
 
 type ProductService struct {
 	productRepo  Repository
@@ -16,11 +23,42 @@ func NewProductService(prodRepo Repository, catRepo category.Repository) Service
 	}
 }
 
-func (s *ProductService) Find() ([]Product, error) {
-	products, err := s.productRepo.GetAllProducts()
+func (s *ProductService) Find(offset, limit *uint) ([]Product, uint64, error) {
+
+	validOffset, validLimit := s.validate(offset, limit)
+
+	fmt.Printf("Finding products with offset %d and limit %d\n", validOffset, validLimit)
+
+	count, err := s.productRepo.CountAllProducts()
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 
-	return products, nil
+	products, err := s.productRepo.GetAllProducts(validOffset, validLimit)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return products, count, nil
+}
+
+func (s *ProductService) validate(offset, limit *uint) (uint, uint) {
+	var validOffset uint = DefaultOffset
+	var validLimit uint = DefaultLimit
+
+	if offset != nil {
+		validOffset = *offset
+	}
+
+	if limit != nil {
+		if *limit < MinLimit {
+			validLimit = MinLimit
+		} else if *limit > MaxLimit {
+			validLimit = MaxLimit
+		} else {
+			validLimit = *limit
+		}
+	}
+
+	return validOffset, validLimit
 }

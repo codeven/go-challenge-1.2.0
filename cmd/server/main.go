@@ -12,6 +12,7 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/mytheresa/go-hiring-challenge/app/catalog"
 	"github.com/mytheresa/go-hiring-challenge/app/database"
+	"github.com/mytheresa/go-hiring-challenge/internal/category"
 	"github.com/mytheresa/go-hiring-challenge/internal/product"
 )
 
@@ -34,9 +35,13 @@ func main() {
 	)
 	defer close()
 
-	// Initialize handlers
-	prodRepo := product.NewProductsRepository(db)
-	cat := catalog.NewCatalogHandler(prodRepo)
+	// Initialize components
+	productsRepository := product.NewProductsRepository(db)
+	categoriesRepository := category.NewCategoriesRepository(db)
+
+	productsService := product.NewProductService(productsRepository, categoriesRepository)
+
+	cat := catalog.NewCatalogHandler(productsService)
 
 	// Set up routing
 	mux := http.NewServeMux()

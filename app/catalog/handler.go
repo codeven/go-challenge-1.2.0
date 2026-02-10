@@ -14,20 +14,21 @@ type Response struct {
 type Product struct {
 	Code  string  `json:"code"`
 	Price float64 `json:"price"`
+	Category string `json:"category"`
 }
 
 type CatalogHandler struct {
-	repo product.ProductRepository
+	service product.Service
 }
 
-func NewCatalogHandler(r product.ProductRepository) *CatalogHandler {
+func NewCatalogHandler(srv product.Service) *CatalogHandler {
 	return &CatalogHandler{
-		repo: r,
+		service: srv,
 	}
 }
 
 func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
-	res, err := h.repo.GetAllProducts()
+	res, err := h.service.Find()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -39,6 +40,10 @@ func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 		products[i] = Product{
 			Code:  p.Code,
 			Price: p.Price.InexactFloat64(),
+		}
+
+		if p.Category != nil {
+			products[i].Category = p.Category.Name
 		}
 	}
 

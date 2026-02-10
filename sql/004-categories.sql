@@ -6,5 +6,5 @@ CREATE TABLE IF NOT EXISTS product_categories (
     updated_at TIMESTAMP DEFAULT NOW()
 );
 
-ALTER TABLE products ADD COLUMN category INT
+ALTER TABLE products ADD COLUMN category_id INT
     CONSTRAINT fk_product_category REFERENCES product_categories(id);

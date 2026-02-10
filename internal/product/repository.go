@@ -1,33 +1,26 @@
 package product
 
 import (
+	"fmt"
+
 	"github.com/mytheresa/go-hiring-challenge/internal/category"
-	"github.com/mytheresa/go-hiring-challenge/internal/product/model"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 )
 
-type ProductRepository interface {
-	GetAllProducts() ([]model.Product, error)
-}
-
-type ProductsRepository struct {
-	db *gorm.DB
-}
-
-// Product represents a product in the catalog.
-// It includes a unique code and a price.
 type ProductDto struct {
 	ID       uint                 `gorm:"primaryKey"`
 	Code     string               `gorm:"uniqueIndex;not null"`
 	Price    decimal.Decimal      `gorm:"type:decimal(10,2);not null"`
 	Variants []VariantDto         `gorm:"foreignKey:ProductID"`
-	Category *category.CategoryDto `gorm:"foreignKey:ID"`
+	CategoryID *uint
+	Category *category.CategoryDto `gorm:"foreignKey:CategoryID"`
 }
 
-// Variant represents a product variant in the catalog.
-// It includes a unique name, SKU, and an optional price.
-// Variants can be used to represent different configurations or options for a product.
+func (p *ProductDto) TableName() string {
+	return "products"
+}
+
 type VariantDto struct {
 	ID        uint             `gorm:"primaryKey"`
 	ProductID uint             `gorm:"not null"`
@@ -40,52 +33,57 @@ func (v *VariantDto) TableName() string {
 	return "product_variants"
 }
 
-func (p *ProductDto) TableName() string {
-	return "products"
+type ProductsRepository struct {
+	db *gorm.DB
 }
 
-func NewProductsRepository(db *gorm.DB) ProductRepository {
+func NewProductsRepository(db *gorm.DB) Repository {
 	return &ProductsRepository{
 		db: db,
 	}
 }
 
-func (r *ProductsRepository) GetAllProducts() ([]model.Product, error) {
+func (r *ProductsRepository) GetAllProducts() ([]Product, error) {
 	var productDtos []ProductDto
 	if err := r.db.Preload("Variants").Preload("Category").Find(&productDtos).Error; err != nil {
 		return nil, err
 	}
 
-	products := make([]model.Product, len(productDtos))
+	for i := 0; i < len(productDtos); i++ {
+		fmt.Printf("#%d product DTO: %v\n", i, productDtos[i])
+	}
+
+	products := make([]Product, len(productDtos))
 	for i, pm := range productDtos {
-		products[i] = *mapToModel(pm)
+		products[i] = *MapToModel(pm)
 	}
 	return products, nil
 }
 
-func mapToModel(dto ProductDto) *model.Product {
-	return &model.Product{
+func MapToModel(dto ProductDto) *Product {
+	return &Product{
 		ID:       dto.ID,
 		Code:     dto.Code,
 		Price:    dto.Price,
-		Variants: mapToVariantModels(dto.Variants),
+		Variants: mapToVariants(dto.Variants),
+		Category: category.MapToModel(dto.Category),
 	}
 }
 
-func mapToVariantModels(vds []VariantDto) []model.Variant {
-	if vds == nil {
+func mapToVariants(items []VariantDto) []Variant {
+	if items == nil {
 		return nil
 	}
 
-	variants := make([]model.Variant, len(vds))
-	for i, vm := range vds {
-		v := model.Variant{
-			ID:   vm.ID,
-			Name: vm.Name,
-			SKU:  vm.SKU,
+	variants := make([]Variant, len(items))
+	for i, vrt := range items {
+		v := Variant{
+			ID:   vrt.ID,
+			Name: vrt.Name,
+			SKU:  vrt.SKU,
 		}
-		if vm.Price != nil {
-			priceVal := vm.Price.InexactFloat64()
+		if vrt.Price != nil {
+			priceVal := vrt.Price.InexactFloat64()
 			v.Price = &priceVal
 		}
 

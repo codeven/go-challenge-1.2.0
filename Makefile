@@ -14,4 +14,4 @@ docker-up ::
 	docker compose up -d
 
 docker-down ::
-	docker compose down
+	docker compose down --remove-orphans && docker volume prune -f

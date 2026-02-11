@@ -21,11 +21,16 @@ type Variant struct {
 	Price     *float64
 }
 
+type Criteria struct {
+	CategoryCode  *string
+	PriceLessThan *float64
+}
+
 type Repository interface {
-	GetAllProducts(offset, limit uint) ([]Product, error)
-	CountAllProducts() (uint64, error)
+	GetAllProducts(offset, limit uint, criteria Criteria) ([]Product, error)
+	CountAllProducts(criteria Criteria) (uint64, error)
 }
 
 type Service interface {
-	Find(offset, limit *uint) ([]Product, uint64, error)
+	Find(offset, limit *uint, criteria Criteria) ([]Product, uint64, error)
 }

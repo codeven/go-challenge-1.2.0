@@ -1,8 +1,6 @@
 package product
 
 import (
-	"fmt"
-
 	"github.com/mytheresa/go-hiring-challenge/internal/category"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
@@ -43,18 +41,18 @@ func NewProductsRepository(db *gorm.DB) Repository {
 	}
 }
 
-func (r *ProductsRepository) GetAllProducts(offset, limit uint) ([]Product, error) {
+func (r *ProductsRepository) GetAllProducts(offset, limit uint, criteria Criteria) ([]Product, error) {
+	model := r.processCriteria(&criteria)
+
 	var productDtos []ProductDto
-	if err := r.db.Preload("Variants").Preload("Category").
+	if err := model.
+		Preload("Variants").
+		Preload("Category").
 		Offset(int(offset)).
 		Limit(int(limit)).
-		Order("updated_at DESC NULLS LAST, created_at DESC").
+		Order("products.updated_at DESC NULLS LAST, products.created_at DESC").
 		Find(&productDtos).Error; err != nil {
 		return nil, err
-	}
-
-	for i := 0; i < len(productDtos); i++ {
-		fmt.Printf("#%d product DTO: %v\n", i, productDtos[i])
 	}
 
 	products := make([]Product, len(productDtos))
@@ -64,12 +62,29 @@ func (r *ProductsRepository) GetAllProducts(offset, limit uint) ([]Product, erro
 	return products, nil
 }
 
-func (r *ProductsRepository) CountAllProducts() (uint64, error) {
+func (r *ProductsRepository) CountAllProducts(criteria Criteria) (uint64, error) {
+	model := r.processCriteria(&criteria)
+
 	var count int64
-	if err := r.db.Model(&ProductDto{}).Count(&count).Error; err != nil {
+	if err := model.Count(&count).Error; err != nil {
 		return 0, err
 	}
 	return uint64(count), nil
+}
+
+func (r *ProductsRepository) processCriteria(criteria *Criteria) *gorm.DB {
+	model := r.db.Model(&ProductDto{})
+
+	if criteria.CategoryCode != nil {
+		model = model.Joins("JOIN product_categories ON product_categories.id = products.category_id").
+			Where("product_categories.code = ?", *criteria.CategoryCode)
+	}
+
+	if criteria.PriceLessThan != nil {
+		model = model.Where("products.price < ?", *criteria.PriceLessThan)
+	}
+
+	return model
 }
 
 func MapToModel(dto ProductDto) *Product {

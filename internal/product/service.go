@@ -23,18 +23,24 @@ func NewProductService(prodRepo Repository, catRepo category.Repository) Service
 	}
 }
 
-func (s *ProductService) Find(offset, limit *uint) ([]Product, uint64, error) {
+func (s *ProductService) Find(offset, limit *uint, criteria Criteria) ([]Product, uint64, error) {
 
-	validOffset, validLimit := s.validate(offset, limit)
+	validOffset, validLimit := s.validatePagination(offset, limit)
+	
+	if err := s.validateCriteria(criteria); err != nil {
+		return nil, 0, err
+	}
 
-	fmt.Printf("Finding products with offset %d and limit %d\n", validOffset, validLimit)
+	fmt.Printf("Finding products with offset: %d, limit: %d, criteria: %+v\n", validOffset, validLimit, criteria)
 
-	count, err := s.productRepo.CountAllProducts()
+	count, err := s.productRepo.CountAllProducts(criteria)
 	if err != nil {
 		return nil, 0, err
 	}
 
-	products, err := s.productRepo.GetAllProducts(validOffset, validLimit)
+	fmt.Printf("Total products matching criteria: %d\n", count)
+
+	products, err := s.productRepo.GetAllProducts(validOffset, validLimit, criteria)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -42,7 +48,7 @@ func (s *ProductService) Find(offset, limit *uint) ([]Product, uint64, error) {
 	return products, count, nil
 }
 
-func (s *ProductService) validate(offset, limit *uint) (uint, uint) {
+func (s *ProductService) validatePagination(offset, limit *uint) (uint, uint) {
 	var validOffset uint = DefaultOffset
 	var validLimit uint = DefaultLimit
 
@@ -61,4 +67,12 @@ func (s *ProductService) validate(offset, limit *uint) (uint, uint) {
 	}
 
 	return validOffset, validLimit
+}
+
+func (s *ProductService) validateCriteria(criteria Criteria) error {
+	if criteria.PriceLessThan != nil && *criteria.PriceLessThan < 0 {
+		return fmt.Errorf("price cannot be negative")
+	}
+
+	return nil;
 }

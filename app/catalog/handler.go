@@ -27,7 +27,13 @@ func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	items, total, err := h.service.Find(offset, limit)
+	criteria, err := h.extractFilters(r)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	items, total, err := h.service.Find(offset, limit, criteria)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -61,7 +67,6 @@ func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *CatalogHandler) extractPaginationParams(r *http.Request) (offset *uint, limit *uint, err error) {
-	// Check and validate the format of each GET param
 	queryParams := r.URL.Query()
 
 	offset, err = parseQueryParamInt(queryParams.Get("offset"))
@@ -91,4 +96,30 @@ func parseQueryParamInt(param string) (*uint, error) {
 
 	uval := uint(val)
 	return &uval, nil
+}
+
+func (h *CatalogHandler) extractFilters(r *http.Request) (product.Criteria, error) {
+	queryParams := r.URL.Query()
+
+	var categoryCode *string
+	var priceLessThan *float64
+
+	categoryParam := queryParams.Get("category")
+	if categoryParam != "" {
+		categoryCode = &categoryParam
+	}
+
+	priceParam := queryParams.Get("price-lt")
+	if priceParam != "" {
+		value, err := strconv.ParseFloat(priceParam, 64)
+		if err != nil {
+			return product.Criteria{}, err
+		}
+		priceLessThan = &value
+	}
+
+	return product.Criteria{
+		CategoryCode:  categoryCode,
+		PriceLessThan: priceLessThan,
+	}, nil
 }

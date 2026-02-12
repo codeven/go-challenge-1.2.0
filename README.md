@@ -31,4 +31,15 @@ This repository contains a Go application for managing products and their prices
   - `make run`: Will start the application.
   - `make docker-down`: Will stop the docker containers.
 
+## API Documentation
+
+Interactive API documentation is available via Swagger UI:
+
+1. Ensure the server is running (`make run`)
+2. Open http://localhost:8484/ in your browser
+3. All endpoints are documented with request/response schemas
+4. Use the "Try it out" button to test endpoints directly
+
+Alternatively, the OpenAPI specification is available in `swagger.yaml` and can be imported into any OpenAPI-compatible tool.
+
 Follow up for the assignemnt here: [ASSIGNMENT.md](ASSIGNMENT.md)

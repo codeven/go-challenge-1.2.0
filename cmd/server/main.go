@@ -57,6 +57,11 @@ func main() {
 	mux.HandleFunc("GET /categories", categoriesHandler.HandleGet)
 	mux.HandleFunc("POST /categories", categoriesHandler.HandleCreate)
 
+	// Serve Swagger UI
+	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "./swagger.html")
+	})
+
 	// Set up the HTTP server
 	srv := &http.Server{
 		Addr:    fmt.Sprintf("localhost:%s", os.Getenv("HTTP_PORT")),

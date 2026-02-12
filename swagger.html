@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Catalog API - Swagger UI</title>
+    <link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui.css">
+    <style>
+        html {
+            box-sizing: border-box;
+            overflow: -moz-scrollbars-vertical;
+            overflow-y: scroll;
+        }
+        *, *:before, *:after {
+            box-sizing: inherit;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="swagger-ui"></div>
+    <script src="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui-bundle.js"></script>
+    <script src="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui-standalone-preset.js"></script>
+    <script>
+        window.onload = function() {
+            const spec = {
+                "openapi": "3.0.3",
+                "info": {
+                    "title": "Product Catalog API",
+                    "description": "API for managing products, categories, and product catalog",
+                    "version": "1.0.0",
+                    "contact": {
+                        "name": "API Support"
+                    }
+                },
+                "servers": [
+                    {
+                        "url": "http://localhost:8484",
+                        "description": "Local development server"
+                    }
+                ],
+                "tags": [
+                    {
+                        "name": "Catalog",
+                        "description": "Product catalog operations"
+                    },
+                    {
+                        "name": "Categories",
+                        "description": "Category management operations"
+                    }
+                ],
+                "paths": {
+                    "/catalog": {
+                        "get": {
+                            "tags": ["Catalog"],
+                            "summary": "List products",
+                            "description": "Retrieve a paginated list of products with optional filtering by category and price",
+                            "operationId": "listProducts",
+                            "parameters": [
+                                {
+                                    "name": "offset",
+                                    "in": "query",
+                                    "description": "Number of items to skip (default 0)",
+                                    "required": false,
+                                    "schema": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "default": 0,
+                                        "example": 0
+                                    }
+                                },
+                                {
+                                    "name": "limit",
+                                    "in": "query",
+                                    "description": "Maximum number of items to return (default 10, min 1, max 100)",
+                                    "required": false,
+                                    "schema": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100,
+                                        "default": 10,
+                                        "example": 10
+                                    }
+                                },
+                                {
+                                    "name": "category",
+                                    "in": "query",
+                                    "description": "Filter products by category code",
+                                    "required": false,
+                                    "schema": {
+                                        "type": "string",
+                                        "example": "CAT001"
+                                    }
+                                },
+                                {
+                                    "name": "price-lt",
+                                    "in": "query",
+                                    "description": "Filter products with price less than specified value",
+                                    "required": false,
+                                    "schema": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 100.50
+                                    }
+                                }
+                            ],
+                            "responses": {
+                                "200": {
+                                    "description": "Successful response",
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/CatalogResponse"
+                                            },
+                                            "examples": {
+                                                "withProducts": {
+                                                    "summary": "Response with products",
+                                                    "value": {
+                                                        "total": 8,
+                                                        "products": [
+                                                            {
+                                                                "code": "PROD001",
+                                                                "price": 99.99,
+                                                                "category": "Clothing"
+                                                            },
+                                                            {
+                                                                "code": "PROD002",
+                                                                "price": 149.99,
+                                                                "category": "Shoes"
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "400": {
+                                    "description": "Bad request - Invalid parameters",
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/Error"
+                                            },
+                                            "example": {
+                                                "error": "invalid parameter: limit must be between 1 and 100"
+                                            }
+                                        }
+                                    }
+                                },
+                                "500": {
+                                    "description": "Internal server error",
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/Error"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "/catalog/{code}": {
+                        "get": {
+                            "tags": ["Catalog"],
+                            "summary": "Get product details",
+                            "description": "Retrieve detailed information about a specific product including variants and category",
+                            "operationId": "getProductDetail",
+                            "parameters": [
+                                {
+                                    "name": "code",
+                                    "in": "path",
+                                    "description": "Product code",
+                                    "required": true,
+                                    "schema": {
+                                        "type": "string",
+                                        "example": "PROD001"
+                                    }
+                                }
+                            ],
+                            "responses": {
+                                "200": {
+                                    "description": "Successful response",
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/ProductDetail"
+                                            },
+                                            "example": {
+                                                "code": "PROD001",
+                                                "price": 99.99,
+                                                "category": {
+                                                    "code": "CAT001",
+                                                    "name": "Clothing"
+                                                },
+                                                "variants": [
+                                                    {
+                                                        "name": "Small",
+                                                        "sku": "PROD001-S",
+                                                        "price": 99.99
+                                                    },
+                                                    {
+                                                        "name": "Medium",
+                                                        "sku": "PROD001-M",
+                                                        "price": 99.99
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    }
+                                },
+                                "400": {
+                                    "description": "Bad request - Missing or invalid product code",
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/Error"
+                                            },
+                                            "example": {
+                                                "error": "Product code is required"
+                                            }
+                                        }
+                                    }
+                                },
+                                "404": {
+                                    "description": "Product not found",
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/Error"
+                                            },
+                                            "example": {
+                                                "error": "Product not found"
+                                            }
+                                        }
+                                    }
+                                },
+                                "500": {
+                                    "description": "Internal server error",
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/Error"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "/categories": {
+                        "get": {
+                            "tags": ["Categories"],
+                            "summary": "List categories",
+                            "description": "Retrieve all product categories sorted by name",
+                            "operationId": "listCategories",
+                            "responses": {
+                                "200": {
+                                    "description": "Successful response",
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "type": "array",
+                                                "items": {
+                                                    "$ref": "#/components/schemas/CategoryItem"
+                                                }
+                                            },
+                                            "example": [
+                                                {
+                                                    "code": "CAT003",
+                                                    "name": "Accessories"
+                                                },
+                                                {
+                                                    "code": "CAT001",
+                                                    "name": "Clothing"
+                                                },
+                                                {
+                                                    "code": "CAT002",
+                                                    "name": "Shoes"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "500": {
+                                    "description": "Internal server error",
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/Error"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "post": {
+                            "tags": ["Categories"],
+                            "summary": "Create category",
+                            "description": "Create a new product category",
+                            "operationId": "createCategory",
+                            "requestBody": {
+                                "description": "Category data",
+                                "required": true,
+                                "content": {
+                                    "application/json": {
+                                        "schema": {
+                                            "$ref": "#/components/schemas/CategoryCreate"
+                                        },
+                                        "examples": {
+                                            "newCategory": {
+                                                "summary": "Create a new category",
+                                                "value": {
+                                                    "code": "CAT004",
+                                                    "name": "Electronics"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "responses": {
+                                "201": {
+                                    "description": "Category created successfully"
+                                },
+                                "400": {
+                                    "description": "Bad request - Invalid input or validation error",
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/Error"
+                                            },
+                                            "examples": {
+                                                "missingCode": {
+                                                    "summary": "Missing required field",
+                                                    "value": {
+                                                        "error": "category code cannot be empty"
+                                                    }
+                                                },
+                                                "missingName": {
+                                                    "summary": "Missing name field",
+                                                    "value": {
+                                                        "error": "category name cannot be empty"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "500": {
+                                    "description": "Internal server error",
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/Error"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "components": {
+                    "schemas": {
+                        "CatalogResponse": {
+                            "type": "object",
+                            "required": ["total", "products"],
+                            "properties": {
+                                "total": {
+                                    "type": "integer",
+                                    "format": "int64",
+                                    "description": "Total number of products available",
+                                    "example": 8
+                                },
+                                "products": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ProductItem"
+                                    }
+                                }
+                            }
+                        },
+                        "ProductItem": {
+                            "type": "object",
+                            "required": ["code", "price", "category"],
+                            "properties": {
+                                "code": {
+                                    "type": "string",
+                                    "description": "Product unique code",
+                                    "example": "PROD001"
+                                },
+                                "price": {
+                                    "type": "number",
+                                    "format": "float",
+                                    "description": "Product price",
+                                    "example": 99.99
+                                },
+                                "category": {
+                                    "type": "string",
+                                    "description": "Category name",
+                                    "example": "Clothing"
+                                }
+                            }
+                        },
+                        "ProductDetail": {
+                            "type": "object",
+                            "required": ["code", "price", "category"],
+                            "properties": {
+                                "code": {
+                                    "type": "string",
+                                    "description": "Product unique code",
+                                    "example": "PROD001"
+                                },
+                                "price": {
+                                    "type": "number",
+                                    "format": "float",
+                                    "description": "Product base price",
+                                    "example": 99.99
+                                },
+                                "category": {
+                                    "$ref": "#/components/schemas/Category"
+                                },
+                                "variants": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Variant"
+                                    }
+                                }
+                            }
+                        },
+                        "Category": {
+                            "type": "object",
+                            "required": ["code", "name"],
+                            "properties": {
+                                "code": {
+                                    "type": "string",
+                                    "description": "Category unique code",
+                                    "example": "CAT001"
+                                },
+                                "name": {
+                                    "type": "string",
+                                    "description": "Category name",
+                                    "example": "Clothing"
+                                }
+                            }
+                        },
+                        "Variant": {
+                            "type": "object",
+                            "required": ["name", "sku"],
+                            "properties": {
+                                "name": {
+                                    "type": "string",
+                                    "description": "Variant name",
+                                    "example": "Small"
+                                },
+                                "sku": {
+                                    "type": "string",
+                                    "description": "Stock keeping unit",
+                                    "example": "PROD001-S"
+                                },
+                                "price": {
+                                    "type": "number",
+                                    "format": "float",
+                                    "description": "Variant specific price (inherits product price if not set)",
+                                    "example": 99.99,
+                                    "nullable": true
+                                }
+                            }
+                        },
+                        "CategoryItem": {
+                            "type": "object",
+                            "required": ["code", "name"],
+                            "properties": {
+                                "name": {
+                                    "type": "string",
+                                    "description": "Category name",
+                                    "example": "Clothing"
+                                },
+                                "code": {
+                                    "type": "string",
+                                    "description": "Category unique code",
+                                    "example": "CAT001"
+                                }
+                            }
+                        },
+                        "CategoryCreate": {
+                            "type": "object",
+                            "required": ["code", "name"],
+                            "properties": {
+                                "code": {
+                                    "type": "string",
+                                    "description": "Unique category code",
+                                    "example": "CAT004",
+                                    "minLength": 1
+                                },
+                                "name": {
+                                    "type": "string",
+                                    "description": "Category name",
+                                    "example": "Electronics",
+                                    "minLength": 1
+                                }
+                            }
+                        },
+                        "Error": {
+                            "type": "object",
+                            "required": ["error"],
+                            "properties": {
+                                "error": {
+                                    "type": "string",
+                                    "description": "Error message",
+                                    "example": "Invalid parameter"
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            window.ui = SwaggerUIBundle({
+                spec: spec,
+                dom_id: '#swagger-ui',
+                deepLinking: true,
+                presets: [
+                    SwaggerUIBundle.presets.apis,
+                    SwaggerUIStandalonePreset
+                ],
+                plugins: [
+                    SwaggerUIBundle.plugins.DownloadUrl
+                ],
+                layout: "StandaloneLayout",
+                persistAuthorization: true,
+                tryItOutEnabled: true
+            });
+        };
+    </script>
+</body>
+</html>

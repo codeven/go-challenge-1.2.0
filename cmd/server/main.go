@@ -41,11 +41,12 @@ func main() {
 
 	productsService := product.NewProductService(productsRepository, categoriesRepository)
 
-	cat := catalog.NewCatalogHandler(productsService)
+	catalogHandler := catalog.NewCatalogHandler(productsService)
 
 	// Set up routing
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /catalog", cat.HandleGet)
+	mux.HandleFunc("GET /catalog", catalogHandler.HandleGet)
+	mux.HandleFunc("GET /catalog/{code}", catalogHandler.HandleGetDetail)
 
 	// Set up the HTTP server
 	srv := &http.Server{

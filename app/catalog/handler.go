@@ -42,14 +42,7 @@ func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 	// Map response
 	products := make([]ProductItemDto, len(items))
 	for i, p := range items {
-		products[i] = ProductItemDto{
-			Code:  p.Code,
-			Price: p.Price.InexactFloat64(),
-		}
-
-		if p.Category != nil {
-			products[i].Category = p.Category.Name
-		}
+		products[i] = MapToProductItemDto(&p)
 	}
 
 	// Return the products as a JSON response
@@ -60,6 +53,33 @@ func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 		Products: products,
 	}
 
+	if err := json.NewEncoder(w).Encode(response); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+}
+
+func (h *CatalogHandler) HandleGetDetail(w http.ResponseWriter, r *http.Request) {
+	productCode := r.PathValue("code")
+	if productCode == "" {
+		http.Error(w, "Product code is required", http.StatusBadRequest)
+		return
+	}
+
+	product, err := h.service.Fetch(productCode)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	if product == nil {
+		http.Error(w, "Product not found", http.StatusNotFound)
+		return
+	}
+
+	response := MapToProductDetailDto(product)
+
+	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(response); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

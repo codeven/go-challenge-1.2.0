@@ -26,19 +26,15 @@ func NewProductService(prodRepo Repository, catRepo category.Repository) Service
 func (s *ProductService) Find(offset, limit *uint, criteria Criteria) ([]Product, uint64, error) {
 
 	validOffset, validLimit := s.validatePagination(offset, limit)
-	
+
 	if err := s.validateCriteria(criteria); err != nil {
 		return nil, 0, err
 	}
-
-	fmt.Printf("Finding products with offset: %d, limit: %d, criteria: %+v\n", validOffset, validLimit, criteria)
 
 	count, err := s.productRepo.CountAllProducts(criteria)
 	if err != nil {
 		return nil, 0, err
 	}
-
-	fmt.Printf("Total products matching criteria: %d\n", count)
 
 	products, err := s.productRepo.GetAllProducts(validOffset, validLimit, criteria)
 	if err != nil {
@@ -46,6 +42,10 @@ func (s *ProductService) Find(offset, limit *uint, criteria Criteria) ([]Product
 	}
 
 	return products, count, nil
+}
+
+func (s *ProductService) Fetch(code string) (*Product, error) {
+	return s.productRepo.GetByCode(code)
 }
 
 func (s *ProductService) validatePagination(offset, limit *uint) (uint, uint) {

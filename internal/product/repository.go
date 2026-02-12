@@ -72,6 +72,23 @@ func (r *ProductsRepository) CountAllProducts(criteria Criteria) (uint64, error)
 	return uint64(count), nil
 }
 
+func (r *ProductsRepository) GetByCode(code string) (*Product, error) {
+	var productDto ProductDto
+	if err := r.db.
+		Preload("Variants").
+		Preload("Category").
+		Where("code = ?", code).
+		First(&productDto).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, nil
+		}
+		return nil, err
+	}
+
+	product := MapToModel(productDto)
+	return product, nil
+}
+
 func (r *ProductsRepository) processCriteria(criteria *Criteria) *gorm.DB {
 	model := r.db.Model(&ProductDto{})
 

@@ -29,8 +29,10 @@ type Criteria struct {
 type Repository interface {
 	GetAllProducts(offset, limit uint, criteria Criteria) ([]Product, error)
 	CountAllProducts(criteria Criteria) (uint64, error)
+	GetByCode(code string) (*Product, error)
 }
 
 type Service interface {
 	Find(offset, limit *uint, criteria Criteria) ([]Product, uint64, error)
+	Fetch(code string) (*Product, error)
 }

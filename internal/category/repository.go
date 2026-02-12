@@ -35,6 +35,27 @@ func (r *CategoriesRepository) GetCategoryByID(id uint) (*Category, error) {
 	return nil, nil
 }
 
+func (r *CategoriesRepository) GetAllCategories() ([]Category, error) {
+	var categoryDtos []CategoryDto
+	if err := r.db.Order("name").Find(&categoryDtos).Error; err != nil {
+		return nil, err
+	}
+	categories := make([]Category, len(categoryDtos))
+	for i, dto := range categoryDtos {
+		categories[i] = *MapToModel(&dto)
+	}
+	return categories, nil
+}
+
+func (r *CategoriesRepository) Save(c *Category) error {
+	dto := CategoryDto{
+		Code: c.Code,
+		Name: c.Name,
+	}
+
+	return r.db.Save(&dto).Error
+}
+
 func MapToModel(dto *CategoryDto) *Category {
 	if dto == nil {
 		return nil

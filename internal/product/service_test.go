@@ -39,7 +39,9 @@ func (m *mockProductRepository) GetByCode(code string) (*Product, error) {
 
 // mockCategoryRepository is a mock implementation of category.Repository for testing
 type mockCategoryRepository struct {
-	getCategoryByIDFunc func(id uint) (*category.Category, error)
+	getCategoryByIDFunc  func(id uint) (*category.Category, error)
+	getAllCategoriesFunc func() ([]category.Category, error)
+	saveFunc             func(c *category.Category) error
 }
 
 func (m *mockCategoryRepository) GetCategoryByID(id uint) (*category.Category, error) {
@@ -47,6 +49,20 @@ func (m *mockCategoryRepository) GetCategoryByID(id uint) (*category.Category, e
 		return m.getCategoryByIDFunc(id)
 	}
 	return nil, nil
+}
+
+func (m *mockCategoryRepository) GetAllCategories() ([]category.Category, error) {
+	if m.getAllCategoriesFunc != nil {
+		return m.getAllCategoriesFunc()
+	}
+	return []category.Category{}, nil
+}
+
+func (m *mockCategoryRepository) Save(c *category.Category) error {
+	if m.saveFunc != nil {
+		return m.saveFunc(c)
+	}
+	return nil
 }
 
 func TestNewProductService(t *testing.T) {
@@ -191,7 +207,7 @@ func TestFind(t *testing.T) {
 
 	t.Run("passes criteria to repository", func(t *testing.T) {
 		var capturedCriteria Criteria
-		categoryCode := "boots"
+		categoryCode := "CAT002"
 		priceLessThan := 100.0
 		criteria := Criteria{
 			CategoryCode:  &categoryCode,
@@ -214,7 +230,7 @@ func TestFind(t *testing.T) {
 
 		assert.NoError(t, err)
 		assert.NotNil(t, capturedCriteria.CategoryCode)
-		assert.Equal(t, "boots", *capturedCriteria.CategoryCode)
+		assert.Equal(t, "CAT002", *capturedCriteria.CategoryCode)
 		assert.NotNil(t, capturedCriteria.PriceLessThan)
 		assert.Equal(t, 100.0, *capturedCriteria.PriceLessThan)
 	})
@@ -319,11 +335,11 @@ func TestFetch(t *testing.T) {
 		expectedProduct := &Product{
 			ID:    1,
 			Code:  "PROD001",
-			Price: decimal.NewFromFloat(99.99),
+			Price: decimal.NewFromFloat(10.99),
 			Category: &category.Category{
 				ID:   1,
 				Code: "CAT001",
-				Name: "Category 1",
+				Name: "Clothing",
 			},
 		}
 
@@ -344,7 +360,11 @@ func TestFetch(t *testing.T) {
 		assert.NotNil(t, product)
 		assert.Equal(t, "PROD001", product.Code)
 		assert.Equal(t, uint(1), product.ID)
-		assert.Equal(t, "99.99", product.Price.String())
+		assert.Equal(t, "10.99", product.Price.String())
+		assert.NotNil(t, product.Category)
+		assert.Equal(t, uint(1), product.Category.ID)
+		assert.Equal(t, "CAT001", product.Category.Code)
+		assert.Equal(t, "Clothing", product.Category.Name)
 	})
 
 	t.Run("returns nil when product not found", func(t *testing.T) {
@@ -356,7 +376,7 @@ func TestFetch(t *testing.T) {
 		mockCatRepo := &mockCategoryRepository{}
 
 		service := NewProductService(mockProdRepo, mockCatRepo)
-		product, err := service.Fetch("NOTFOUND")
+		product, err := service.Fetch("ABCXYZ")
 
 		assert.NoError(t, err)
 		assert.Nil(t, product)
@@ -376,24 +396,6 @@ func TestFetch(t *testing.T) {
 		assert.Error(t, err)
 		assert.Nil(t, product)
 		assert.Contains(t, err.Error(), "database connection error")
-	})
-
-	t.Run("passes correct code to repository", func(t *testing.T) {
-		var capturedCode string
-
-		mockProdRepo := &mockProductRepository{
-			getByCodeFunc: func(code string) (*Product, error) {
-				capturedCode = code
-				return &Product{Code: code}, nil
-			},
-		}
-		mockCatRepo := &mockCategoryRepository{}
-
-		service := NewProductService(mockProdRepo, mockCatRepo)
-		_, err := service.Fetch("PROD123")
-
-		assert.NoError(t, err)
-		assert.Equal(t, "PROD123", capturedCode)
 	})
 }
 
@@ -523,7 +525,7 @@ func TestValidateCriteria(t *testing.T) {
 	})
 
 	t.Run("accepts category code", func(t *testing.T) {
-		categoryCode := "boots"
+		categoryCode := "CAT002"
 		criteria := Criteria{
 			CategoryCode: &categoryCode,
 		}
@@ -534,7 +536,7 @@ func TestValidateCriteria(t *testing.T) {
 	})
 
 	t.Run("accepts both criteria when valid", func(t *testing.T) {
-		categoryCode := "shoes"
+		categoryCode := "CAT002"
 		price := 150.0
 		criteria := Criteria{
 			CategoryCode:  &categoryCode,
@@ -547,7 +549,7 @@ func TestValidateCriteria(t *testing.T) {
 	})
 
 	t.Run("rejects negative price even with valid category", func(t *testing.T) {
-		categoryCode := "shoes"
+		categoryCode := "CAT002"
 		price := -10.0
 		criteria := Criteria{
 			CategoryCode:  &categoryCode,

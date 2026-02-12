@@ -8,4 +8,11 @@ type Category struct {
 
 type Repository interface {
 	GetCategoryByID(id uint) (*Category, error)
+	GetAllCategories() ([]Category, error)
+	Save(c *Category) error
+}
+
+type Service interface {
+	Find() ([]Category, error)
+	Create(c *Category) error
 }

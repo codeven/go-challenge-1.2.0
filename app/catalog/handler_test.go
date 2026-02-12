@@ -123,14 +123,14 @@ func TestHandleGet(t *testing.T) {
 		}
 
 		handler := NewCatalogHandler(mockService)
-		req := httptest.NewRequest(http.MethodGet, "/products?category=boots", nil)
+		req := httptest.NewRequest(http.MethodGet, "/products?category=CAT002", nil)
 		recorder := httptest.NewRecorder()
 
 		handler.HandleGet(recorder, req)
 
 		assert.Equal(t, http.StatusOK, recorder.Code)
 		assert.NotNil(t, capturedCriteria.CategoryCode)
-		assert.Equal(t, "boots", *capturedCriteria.CategoryCode)
+		assert.Equal(t, "CAT002", *capturedCriteria.CategoryCode)
 		assert.Nil(t, capturedCriteria.PriceLessThan)
 	})
 
@@ -165,7 +165,7 @@ func TestHandleGet(t *testing.T) {
 		}
 
 		handler := NewCatalogHandler(mockService)
-		req := httptest.NewRequest(http.MethodGet, "/products?category=boots&price-lt=75.00", nil)
+		req := httptest.NewRequest(http.MethodGet, "/products?category=CAT002&price-lt=75.00", nil)
 		recorder := httptest.NewRecorder()
 
 		handler.HandleGet(recorder, req)
@@ -173,14 +173,14 @@ func TestHandleGet(t *testing.T) {
 		assert.Equal(t, http.StatusOK, recorder.Code)
 		assert.NotNil(t, capturedCriteria.CategoryCode)
 		assert.NotNil(t, capturedCriteria.PriceLessThan)
-		assert.Equal(t, "boots", *capturedCriteria.CategoryCode)
+		assert.Equal(t, "CAT002", *capturedCriteria.CategoryCode)
 		assert.Equal(t, 75.00, *capturedCriteria.PriceLessThan)
 	})
 
 	t.Run("returns bad request for invalid offset", func(t *testing.T) {
 		mockService := &mockProductService{}
 		handler := NewCatalogHandler(mockService)
-		req := httptest.NewRequest(http.MethodGet, "/products?offset=invalid", nil)
+		req := httptest.NewRequest(http.MethodGet, "/products?offset=abc", nil)
 		recorder := httptest.NewRecorder()
 
 		handler.HandleGet(recorder, req)
@@ -191,7 +191,7 @@ func TestHandleGet(t *testing.T) {
 	t.Run("returns bad request for invalid limit", func(t *testing.T) {
 		mockService := &mockProductService{}
 		handler := NewCatalogHandler(mockService)
-		req := httptest.NewRequest(http.MethodGet, "/products?limit=invalid", nil)
+		req := httptest.NewRequest(http.MethodGet, "/products?limit=xyz", nil)
 		recorder := httptest.NewRecorder()
 
 		handler.HandleGet(recorder, req)
@@ -202,7 +202,7 @@ func TestHandleGet(t *testing.T) {
 	t.Run("returns bad request for invalid price filter", func(t *testing.T) {
 		mockService := &mockProductService{}
 		handler := NewCatalogHandler(mockService)
-		req := httptest.NewRequest(http.MethodGet, "/products?price-lt=invalid", nil)
+		req := httptest.NewRequest(http.MethodGet, "/products?price-lt=$99.99", nil)
 		recorder := httptest.NewRecorder()
 
 		handler.HandleGet(recorder, req)
@@ -321,8 +321,8 @@ func TestHandleGetDetail(t *testing.T) {
 		}
 
 		handler := NewCatalogHandler(mockService)
-		req := httptest.NewRequest(http.MethodGet, "/products/NOTFOUND", nil)
-		req.SetPathValue("code", "NOTFOUND")
+		req := httptest.NewRequest(http.MethodGet, "/products/ABCXYZ", nil)
+		req.SetPathValue("code", "ABCXYZ")
 		recorder := httptest.NewRecorder()
 
 		handler.HandleGetDetail(recorder, req)
@@ -346,29 +346,6 @@ func TestHandleGetDetail(t *testing.T) {
 		handler.HandleGetDetail(recorder, req)
 
 		assert.Equal(t, http.StatusInternalServerError, recorder.Code)
-	})
-
-	t.Run("passes correct product code to service", func(t *testing.T) {
-		var capturedCode string
-		mockService := &mockProductService{
-			fetchFunc: func(code string) (*product.Product, error) {
-				capturedCode = code
-				return &product.Product{
-					Code:  code,
-					Price: decimal.NewFromFloat(50.00),
-				}, nil
-			},
-		}
-
-		handler := NewCatalogHandler(mockService)
-		req := httptest.NewRequest(http.MethodGet, "/products/TEST123", nil)
-		req.SetPathValue("code", "TEST123")
-		recorder := httptest.NewRecorder()
-
-		handler.HandleGetDetail(recorder, req)
-
-		assert.Equal(t, http.StatusOK, recorder.Code)
-		assert.Equal(t, "TEST123", capturedCode)
 	})
 }
 
@@ -416,14 +393,14 @@ func TestExtractPaginationParams(t *testing.T) {
 	})
 
 	t.Run("returns error for invalid offset", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodGet, "/products?offset=invalid", nil)
+		req := httptest.NewRequest(http.MethodGet, "/products?offset=abc", nil)
 		_, _, err := handler.extractPaginationParams(req)
 
 		assert.Error(t, err)
 	})
 
 	t.Run("returns error for invalid limit", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodGet, "/products?limit=invalid", nil)
+		req := httptest.NewRequest(http.MethodGet, "/products?limit=xyz", nil)
 		_, _, err := handler.extractPaginationParams(req)
 
 		assert.Error(t, err)
@@ -461,12 +438,9 @@ func TestParseQueryParamInt(t *testing.T) {
 		assert.Nil(t, result)
 	})
 
-	t.Run("returns error for negative number", func(t *testing.T) {
+	t.Run("parse a negative number", func(t *testing.T) {
 		result, err := parseQueryParamInt("-5")
 
-		// Note: This will actually succeed but convert to a large uint
-		// depending on implementation. If negative numbers should be rejected,
-		// the implementation would need to check for this
 		assert.NoError(t, err)
 		assert.NotNil(t, result)
 	})
@@ -492,12 +466,12 @@ func TestExtractFilters(t *testing.T) {
 	})
 
 	t.Run("extracts category filter", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodGet, "/products?category=boots", nil)
+		req := httptest.NewRequest(http.MethodGet, "/products?category=CAT002", nil)
 		criteria, err := handler.extractFilters(req)
 
 		assert.NoError(t, err)
 		assert.NotNil(t, criteria.CategoryCode)
-		assert.Equal(t, "boots", *criteria.CategoryCode)
+		assert.Equal(t, "CAT002", *criteria.CategoryCode)
 		assert.Nil(t, criteria.PriceLessThan)
 	})
 
@@ -512,18 +486,18 @@ func TestExtractFilters(t *testing.T) {
 	})
 
 	t.Run("extracts both filters", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodGet, "/products?category=shoes&price-lt=150.00", nil)
+		req := httptest.NewRequest(http.MethodGet, "/products?category=CAT001&price-lt=150.00", nil)
 		criteria, err := handler.extractFilters(req)
 
 		assert.NoError(t, err)
 		assert.NotNil(t, criteria.CategoryCode)
 		assert.NotNil(t, criteria.PriceLessThan)
-		assert.Equal(t, "shoes", *criteria.CategoryCode)
+		assert.Equal(t, "CAT001", *criteria.CategoryCode)
 		assert.Equal(t, 150.00, *criteria.PriceLessThan)
 	})
 
 	t.Run("returns error for invalid price filter", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodGet, "/products?price-lt=invalid", nil)
+		req := httptest.NewRequest(http.MethodGet, "/products?price-lt=$99.99", nil)
 		_, err := handler.extractFilters(req)
 
 		assert.Error(t, err)

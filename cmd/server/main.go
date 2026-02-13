@@ -58,7 +58,7 @@ func main() {
 	mux.HandleFunc("POST /categories", categoriesHandler.HandleCreate)
 
 	// Serve Swagger UI
-	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /swagger-ui", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "./swagger.html")
 	})
 

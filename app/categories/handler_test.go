@@ -75,7 +75,7 @@ func TestHandleGet(t *testing.T) {
 		assert.Equal(t, http.StatusOK, recorder.Code)
 		assert.Equal(t, "application/json", recorder.Header().Get("Content-Type"))
 
-		var response []CategoryItemDto
+		var response []CategoryItemResponse
 		err := json.NewDecoder(recorder.Body).Decode(&response)
 		assert.NoError(t, err)
 
@@ -104,7 +104,7 @@ func TestHandleGet(t *testing.T) {
 		assert.Equal(t, http.StatusOK, recorder.Code)
 		assert.Equal(t, "application/json", recorder.Header().Get("Content-Type"))
 
-		var response []CategoryItemDto
+		var response []CategoryItemResponse
 		err := json.NewDecoder(recorder.Body).Decode(&response)
 		assert.NoError(t, err)
 
@@ -141,7 +141,7 @@ func TestHandleCreate(t *testing.T) {
 
 		handler := NewCategoriesHandler(mockService)
 
-		requestBody := CategoryCreateDto{
+		requestBody := CategoryCreateRequest{
 			Name: "Clothing",
 			Code: "CAT001",
 		}
@@ -195,7 +195,7 @@ func TestHandleCreate(t *testing.T) {
 
 		handler := NewCategoriesHandler(mockService)
 
-		requestBody := CategoryCreateDto{
+		requestBody := CategoryCreateRequest{
 			Name: "Shoes",
 			Code: "CAT002",
 		}

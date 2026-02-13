@@ -79,7 +79,7 @@ func TestHandleGet(t *testing.T) {
 		assert.Equal(t, http.StatusOK, recorder.Code)
 		assert.Equal(t, "application/json", recorder.Header().Get("Content-Type"))
 
-		var response CatalogResponseDto
+		var response CatalogResponse
 		err := json.NewDecoder(recorder.Body).Decode(&response)
 		assert.NoError(t, err)
 
@@ -241,7 +241,7 @@ func TestHandleGet(t *testing.T) {
 
 		assert.Equal(t, http.StatusOK, recorder.Code)
 
-		var response CatalogResponseDto
+		var response CatalogResponse
 		err := json.NewDecoder(recorder.Body).Decode(&response)
 		assert.NoError(t, err)
 
@@ -286,7 +286,7 @@ func TestHandleGetDetail(t *testing.T) {
 		assert.Equal(t, http.StatusOK, recorder.Code)
 		assert.Equal(t, "application/json", recorder.Header().Get("Content-Type"))
 
-		var response ProductDetailDto
+		var response ProductDetailResponse
 		err := json.NewDecoder(recorder.Body).Decode(&response)
 		assert.NoError(t, err)
 

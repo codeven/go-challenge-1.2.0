@@ -188,7 +188,7 @@
                                     "content": {
                                         "application/json": {
                                             "schema": {
-                                                "$ref": "#/components/schemas/ProductDetail"
+                                                "$ref": "#/components/schemas/ProductDetailResponse"
                                             },
                                             "example": {
                                                 "code": "PROD001",
@@ -266,7 +266,7 @@
                                             "schema": {
                                                 "type": "array",
                                                 "items": {
-                                                    "$ref": "#/components/schemas/CategoryItem"
+                                                    "$ref": "#/components/schemas/CategoryItemResponse"
                                                 }
                                             },
                                             "example": [
@@ -309,7 +309,7 @@
                                 "content": {
                                     "application/json": {
                                         "schema": {
-                                            "$ref": "#/components/schemas/CategoryCreate"
+                                            "$ref": "#/components/schemas/CategoryCreateRequest"
                                         },
                                         "examples": {
                                             "newCategory": {
@@ -407,7 +407,7 @@
                                 }
                             }
                         },
-                        "ProductDetail": {
+                        "ProductDetailResponse": {
                             "type": "object",
                             "required": ["code", "price", "category"],
                             "properties": {
@@ -423,17 +423,17 @@
                                     "example": 99.99
                                 },
                                 "category": {
-                                    "$ref": "#/components/schemas/Category"
+                                    "$ref": "#/components/schemas/CategoryItem"
                                 },
                                 "variants": {
                                     "type": "array",
                                     "items": {
-                                        "$ref": "#/components/schemas/Variant"
+                                        "$ref": "#/components/schemas/VariantItem"
                                     }
                                 }
                             }
                         },
-                        "Category": {
+                        "CategoryItem": {
                             "type": "object",
                             "required": ["code", "name"],
                             "properties": {
@@ -449,7 +449,7 @@
                                 }
                             }
                         },
-                        "Variant": {
+                        "VariantItem": {
                             "type": "object",
                             "required": ["name", "sku"],
                             "properties": {
@@ -472,7 +472,7 @@
                                 }
                             }
                         },
-                        "CategoryItem": {
+                        "CategoryItemResponse": {
                             "type": "object",
                             "required": ["code", "name"],
                             "properties": {
@@ -488,7 +488,7 @@
                                 }
                             }
                         },
-                        "CategoryCreate": {
+                        "CategoryCreateRequest": {
                             "type": "object",
                             "required": ["code", "name"],
                             "properties": {
@@ -513,7 +513,7 @@
                                 "error": {
                                     "type": "string",
                                     "description": "Error message",
-                                    "example": "Invalid parameter"
+                                    "example": "Internal error"
                                 }
                             }
                         }

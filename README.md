@@ -36,10 +36,10 @@ This repository contains a Go application for managing products and their prices
 Interactive API documentation is available via Swagger UI:
 
 1. Ensure the server is running (`make run`)
-2. Open http://localhost:8484/ in your browser
+2. Open http://localhost:8484/swagger-ui in your browser
 3. All endpoints are documented with request/response schemas
 4. Use the "Try it out" button to test endpoints directly
 
 Alternatively, the OpenAPI specification is available in `swagger.yaml` and can be imported into any OpenAPI-compatible tool.
 
-Follow up for the assignemnt here: [ASSIGNMENT.md](ASSIGNMENT.md)
+Follow up for the assignment here: [ASSIGNMENT.md](ASSIGNMENT.md)

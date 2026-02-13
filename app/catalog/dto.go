@@ -1,29 +1,29 @@
 package catalog
 
-type CatalogResponseDto struct {
-	Total    uint64           `json:"total"`
-	Products []ProductItemDto `json:"products"`
+type CatalogResponse struct {
+	Total    uint64        `json:"total"`
+	Products []ProductItem `json:"products"`
 }
 
-type ProductItemDto struct {
+type ProductItem struct {
 	Code     string  `json:"code"`
 	Price    float64 `json:"price"`
 	Category string  `json:"category"`
 }
 
-type ProductDetailDto struct {
-	Code     string       `json:"code"`
-	Price    float64      `json:"price"`
-	Category CategoryDto  `json:"category"`
-	Variants []VariantDto `json:"variants,omitempty"`
+type ProductDetailResponse struct {
+	Code     string        `json:"code"`
+	Price    float64       `json:"price"`
+	Category CategoryItem  `json:"category"`
+	Variants []VariantItem `json:"variants,omitempty"`
 }
 
-type CategoryDto struct {
+type CategoryItem struct {
 	Code string `json:"code"`
 	Name string `json:"name"`
 }
 
-type VariantDto struct {
+type VariantItem struct {
 	Name  string   `json:"name"`
 	SKU   string   `json:"sku"`
 	Price *float64 `json:"price,omitempty"`

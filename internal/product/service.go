@@ -16,6 +16,7 @@ type ProductService struct {
 	categoryRepo category.Repository
 }
 
+// NewProductService creates a new product service with the provided repositories.
 func NewProductService(prodRepo Repository, catRepo category.Repository) Service {
 	return &ProductService{
 		productRepo:  prodRepo,
@@ -74,5 +75,5 @@ func (s *ProductService) validateCriteria(criteria Criteria) error {
 		return fmt.Errorf("price cannot be negative")
 	}
 
-	return nil;
+	return nil
 }

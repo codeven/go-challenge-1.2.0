@@ -1,6 +1,8 @@
 package product
 
 import (
+	"fmt"
+
 	"github.com/mytheresa/go-hiring-challenge/internal/category"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
@@ -52,7 +54,7 @@ func (r *ProductsRepository) GetAllProducts(offset, limit uint, criteria Criteri
 		Limit(int(limit)).
 		Order("products.updated_at DESC NULLS LAST, products.created_at DESC").
 		Find(&productDtos).Error; err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to get all products: %w", err)
 	}
 
 	products := make([]Product, len(productDtos))
@@ -67,7 +69,7 @@ func (r *ProductsRepository) CountAllProducts(criteria Criteria) (uint64, error)
 
 	var count int64
 	if err := model.Count(&count).Error; err != nil {
-		return 0, err
+		return 0, fmt.Errorf("failed to count products: %w", err)
 	}
 	return uint64(count), nil
 }
@@ -82,7 +84,7 @@ func (r *ProductsRepository) GetByCode(code string) (*Product, error) {
 		if err == gorm.ErrRecordNotFound {
 			return nil, nil
 		}
-		return nil, err
+		return nil, fmt.Errorf("failed to get product by code: %w", err)
 	}
 
 	product := MapToModel(productDto)

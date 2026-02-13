@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"github.com/mytheresa/go-hiring-challenge/app/api"
 	"github.com/mytheresa/go-hiring-challenge/internal/category"
 )
 
@@ -18,35 +19,35 @@ func NewCategoriesHandler(srv category.Service) *CategoriesHandler {
 func (h *CategoriesHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 	categories, err := h.service.Find()
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		api.ErrorResponse(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 
 	// Return all the categories as a JSON response
-	categoryDtos := make([]CategoryItemDto, len(categories))
+	categoryResponse := make([]CategoryItemResponse, len(categories))
 	for i, c := range categories {
-		 categoryDtos[i] = MapToCategoryDto(&c)
+		categoryResponse[i] = MapToCategoryDto(&c)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 
-	if err := json.NewEncoder(w).Encode(categoryDtos); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+	if err := json.NewEncoder(w).Encode(categoryResponse); err != nil {
+		api.ErrorResponse(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 }
 
 func (h *CategoriesHandler) HandleCreate(w http.ResponseWriter, r *http.Request) {
-	var req CategoryCreateDto
+	var req CategoryCreateRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		api.ErrorResponse(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
 	newCategory := MapToCategoryModel(&req)
 
 	if err := h.service.Create(&newCategory); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		api.ErrorResponse(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 

@@ -11,8 +11,10 @@ import (
 
 	"github.com/joho/godotenv"
 	"github.com/mytheresa/go-hiring-challenge/app/catalog"
+	"github.com/mytheresa/go-hiring-challenge/app/categories"
 	"github.com/mytheresa/go-hiring-challenge/app/database"
-	"github.com/mytheresa/go-hiring-challenge/models"
+	"github.com/mytheresa/go-hiring-challenge/internal/category"
+	"github.com/mytheresa/go-hiring-challenge/internal/product"
 )
 
 func main() {
@@ -34,13 +36,31 @@ func main() {
 	)
 	defer close()
 
-	// Initialize handlers
-	prodRepo := models.NewProductsRepository(db)
-	cat := catalog.NewCatalogHandler(prodRepo)
+	// Initialize components
+	productsRepository := product.NewProductsRepository(db)
+	categoriesRepository := category.NewCategoriesRepository(db)
+
+	productsService := product.NewProductService(productsRepository, categoriesRepository)
+	categoryService := category.NewCategoryService(categoriesRepository)
+
+	catalogHandler := catalog.NewCatalogHandler(productsService)
+	categoriesHandler := categories.NewCategoriesHandler(categoryService)
 
 	// Set up routing
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /catalog", cat.HandleGet)
+
+	// API endpoints - catalog
+	mux.HandleFunc("GET /catalog", catalogHandler.HandleGet)
+	mux.HandleFunc("GET /catalog/{code}", catalogHandler.HandleGetDetail)
+
+	// API endpoints - categories
+	mux.HandleFunc("GET /categories", categoriesHandler.HandleGet)
+	mux.HandleFunc("POST /categories", categoriesHandler.HandleCreate)
+
+	// Serve Swagger UI
+	mux.HandleFunc("GET /swagger-ui", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "./swagger.html")
+	})
 
 	// Set up the HTTP server
 	srv := &http.Server{
